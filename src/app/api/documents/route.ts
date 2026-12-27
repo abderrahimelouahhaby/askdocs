@@ -4,6 +4,8 @@ import { AppError } from '@/server/lib/errors';
 import { MAX_REQUEST_BYTES } from '@/server/rag/validate-file';
 import { listDocuments, uploadDocument } from '@/server/services/document.service';
 
+export const maxDuration = 60;
+
 export function GET() {
   return handleRoute(async () => {
     const session = await requireApiSession();

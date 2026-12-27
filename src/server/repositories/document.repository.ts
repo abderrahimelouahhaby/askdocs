@@ -25,6 +25,14 @@ export const documentRepository = {
     });
   },
 
+  findOwned(id: string, userId: string) {
+    return prisma.document.findFirst({ where: { id, userId }, select: publicFields });
+  },
+
+  setStatus(id: string, status: 'READY' | 'FAILED') {
+    return prisma.document.updateMany({ where: { id }, data: { status } });
+  },
+
   async deleteOwned(id: string, userId: string) {
     const result = await prisma.document.deleteMany({ where: { id, userId } });
     return result.count > 0;
