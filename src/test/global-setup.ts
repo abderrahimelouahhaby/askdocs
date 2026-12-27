@@ -12,6 +12,7 @@ export default function setup() {
   }
 
   process.env.DATABASE_URL = url;
+  process.env.AI_PROVIDER = 'fake';
   execSync('npx prisma migrate deploy', {
     stdio: 'inherit',
     env: { ...process.env, DATABASE_URL: url },

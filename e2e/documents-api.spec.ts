@@ -50,6 +50,7 @@ test('another user cannot list or delete my document', async ({ browser }) => {
   expect(created.status()).toBe(201);
   const { document } = await created.json();
   expect(document.filename).toBe('leave.txt');
+  expect(document.status).toBe('READY');
 
   const bobList = await bob.request.get('/api/documents');
   expect((await bobList.json()).documents).toHaveLength(0);

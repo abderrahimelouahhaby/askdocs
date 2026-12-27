@@ -35,7 +35,7 @@ describe('document service', () => {
     const document = await uploadDocument(alice, textFile('leave.txt'));
 
     expect(document.filename).toBe('leave.txt');
-    expect(document.status).toBe('PROCESSING');
+    expect(document.status).toBe('READY');
     expect(await prisma.document.count({ where: { id: document.id, userId: alice } })).toBe(1);
   });
 
