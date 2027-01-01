@@ -9,6 +9,8 @@ function options(taskType: 'RETRIEVAL_DOCUMENT' | 'RETRIEVAL_QUERY') {
 }
 
 export class GeminiClient implements AiClient {
+  readonly minSimilarity = 0.6;
+
   async embedDocuments(texts: string[]) {
     const { embeddings } = await embedMany({
       model,

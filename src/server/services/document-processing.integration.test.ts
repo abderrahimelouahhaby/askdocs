@@ -74,6 +74,7 @@ describe('processDocument', () => {
     const document = await createDocument(userId);
     let calls = 0;
     const flaky: AiClient = {
+      minSimilarity: 0,
       async embedDocuments(texts) {
         calls += 1;
         if (calls === 2) {
@@ -95,6 +96,7 @@ describe('processDocument', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const document = await createDocument(userId);
     const wrongSize: AiClient = {
+      minSimilarity: 0,
       embedDocuments: async (texts) => texts.map(() => [0.1, 0.2, 0.3]),
       embedQuery: async () => [0.1, 0.2, 0.3],
     };
