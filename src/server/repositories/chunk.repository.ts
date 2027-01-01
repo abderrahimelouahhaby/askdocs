@@ -1,7 +1,14 @@
 import { prisma } from '../lib/db';
 import { toVectorLiteral } from '../lib/vector';
 import type { TextChunk } from '../rag/chunker';
-
+export type ChunkMatch = {
+  chunkId: string;
+  documentId: string;
+  filename: string;
+  position: number;
+  content: string;
+  similarity: number;
+};
 export const chunkRepository = {
   async saveBatch(documentId: string, userId: string, chunks: TextChunk[], embeddings: number[][]) {
     const created = await prisma.chunk.createManyAndReturn({
@@ -30,7 +37,26 @@ export const chunkRepository = {
 
     await prisma.$transaction(updates);
   },
+  searchByUser(userId: string, embedding: number[], limit: number) {
+    const question = toVectorLiteral(embedding);
 
+    return prisma.$queryRaw<ChunkMatch[]>`
+      SELECT
+        c.id AS "chunkId",
+        c."documentId",
+        d.filename,
+        c.position,
+        c.content,
+        1 - (c.embedding <=> ${question}::vector) AS similarity
+      FROM "Chunk" c
+      JOIN "Document" d ON d.id = c."documentId"
+      WHERE c."userId" = ${userId}
+        AND d."userId" = ${userId}
+        AND d.status = 'READY'
+        AND c.embedding IS NOT NULL
+      ORDER BY c.embedding <=> ${question}::vector
+      LIMIT ${limit}`;
+  },
   deleteByDocument(documentId: string) {
     return prisma.chunk.deleteMany({ where: { documentId } });
   },

@@ -30,6 +30,7 @@ export function fakeEmbedding(text: string): number[] {
 }
 
 export class FakeAiClient implements AiClient {
+  readonly minSimilarity = 0.2;
   readonly embedCalls: string[][] = [];
 
   async embedDocuments(texts: string[]) {
