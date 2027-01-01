@@ -1,4 +1,4 @@
-import { EMBEDDING_DIMENSIONS, type AiClient } from './ai-client';
+import { EMBEDDING_DIMENSIONS, type AiClient, type AnswerInput } from './ai-client';
 
 function hashWord(word: string) {
   let hash = 2166136261;
@@ -32,6 +32,7 @@ export function fakeEmbedding(text: string): number[] {
 export class FakeAiClient implements AiClient {
   readonly minSimilarity = 0.2;
   readonly embedCalls: string[][] = [];
+  readonly answerCalls: AnswerInput[] = [];
 
   async embedDocuments(texts: string[]) {
     this.embedCalls.push(texts);
@@ -40,5 +41,13 @@ export class FakeAiClient implements AiClient {
 
   async embedQuery(text: string) {
     return fakeEmbedding(text);
+  }
+
+  async *streamAnswer(input: AnswerInput) {
+    this.answerCalls.push(input);
+
+    for (const word of ['This ', 'is ', 'a ', 'fake ', 'answer ', '[1].']) {
+      yield word;
+    }
   }
 }
