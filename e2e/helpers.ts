@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type Browser, type Page } from '@playwright/test';
 
 export const PASSWORD = 'correct-horse-battery';
 
@@ -18,4 +18,22 @@ export async function signUp(page: Page, email: string) {
 export async function logOut(page: Page) {
   await page.getByRole('button', { name: 'Log out' }).click();
   await expect(page).toHaveURL(/sign-in/);
+}
+function randomIp() {
+  const part = () => Math.floor(Math.random() * 254) + 1;
+  return `10.${part()}.${part()}.${part()}`;
+}
+
+export async function newSignedInPage(browser: Browser): Promise<Page> {
+  const context = await browser.newContext({
+    baseURL: 'http://localhost:3000',
+    extraHTTPHeaders: { 'x-forwarded-for': randomIp() },
+  });
+  const page = await context.newPage();
+  await signUp(page, uniqueEmail());
+  return page;
+}
+
+export function upload(name: string, content: string, mimeType = 'text/plain') {
+  return { multipart: { file: { name, mimeType, buffer: Buffer.from(content) } } };
 }

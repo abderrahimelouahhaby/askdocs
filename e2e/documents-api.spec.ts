@@ -1,16 +1,5 @@
-import { expect, test, type Browser, type Page } from '@playwright/test';
-import { signUp, uniqueEmail } from './helpers';
-
-async function newSignedInPage(browser: Browser): Promise<Page> {
-  const context = await browser.newContext({ baseURL: 'http://localhost:3000' });
-  const page = await context.newPage();
-  await signUp(page, uniqueEmail());
-  return page;
-}
-
-function upload(name: string, content: string, mimeType = 'text/plain') {
-  return { multipart: { file: { name, mimeType, buffer: Buffer.from(content) } } };
-}
+import { expect, test } from '@playwright/test';
+import { newSignedInPage, upload } from './helpers';
 
 test('the documents API refuses requests without a session', async ({ request }) => {
   expect((await request.get('/api/documents')).status()).toBe(401);

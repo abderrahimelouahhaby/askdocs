@@ -1,6 +1,5 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createTestUser, deleteTestUsers } from '../../test/users';
-import type { AiClient } from '../ai/ai-client';
 import { FakeAiClient, fakeEmbedding } from '../ai/fake-client';
 import { prisma } from '../lib/db';
 import { chunkText } from '../rag/chunker';
@@ -73,16 +72,13 @@ describe('processDocument', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const document = await createDocument(userId);
     let calls = 0;
-    const flaky: AiClient = {
-      minSimilarity: 0,
-      async embedDocuments(texts) {
-        calls += 1;
-        if (calls === 2) {
-          throw new Error('The AI service is down');
-        }
-        return texts.map(fakeEmbedding);
-      },
-      embedQuery: async (query) => fakeEmbedding(query),
+    const flaky = new FakeAiClient();
+    flaky.embedDocuments = async (texts) => {
+      calls += 1;
+      if (calls === 2) {
+        throw new Error('The AI service is down');
+      }
+      return texts.map(fakeEmbedding);
     };
 
     await processDocument({ documentId: document.id, userId, text }, flaky);
@@ -95,11 +91,8 @@ describe('processDocument', () => {
   it('fails when the AI returns embeddings of the wrong size', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const document = await createDocument(userId);
-    const wrongSize: AiClient = {
-      minSimilarity: 0,
-      embedDocuments: async (texts) => texts.map(() => [0.1, 0.2, 0.3]),
-      embedQuery: async () => [0.1, 0.2, 0.3],
-    };
+    const wrongSize = new FakeAiClient();
+    wrongSize.embedDocuments = async (texts) => texts.map(() => [0.1, 0.2, 0.3]);
 
     await processDocument({ documentId: document.id, userId, text }, wrongSize);
 
